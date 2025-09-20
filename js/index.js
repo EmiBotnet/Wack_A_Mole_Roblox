@@ -6,8 +6,13 @@ Descripción: Videojuego Wack A Mole
 
 let currentZombieTile; //¿En qué casilla está el zombie?
 let currentBacoonTile;
+
+let zombieInterval = 2000
+let bacoonInterval = 3000;
+
 let puntuaje = 0;
 let gameOver = false;
+
 let tiempo = 120
 
 //Cargar el script en cuanto la ventana haya cargado
@@ -51,8 +56,8 @@ function setGame(){
     }
 
     //Asignar el intervalo de aparición de los zombis y el pelo-tocino
-    setInterval(setZombie, 2000); //2000 milisegundos = 2 segundos
-    setInterval(setBacoon, 4000);
+    setInterval(setZombie, zombieInterval); //2000 milisegundos = 2 segundos
+    setInterval(setBacoon, bacoonInterval);
 }
 
 //Generar un número aleatorio que representa la casilla
@@ -118,8 +123,12 @@ function seleccionarCasilla(){
 
     if (this == currentZombieTile){
         puntuaje += 10
+        currentZombieTile.innerHTML = "" //Desaparecer al zombi
+        currentZombieTile = null //Limpiar referencia
         //Actualizar el puntuaje
         document.getElementById("puntuacion").innerText = "Tiempo: " + minutos + " : " + segundos + " | Puntuaje: " + puntuaje;
+
+        setZombie();
     }
     else if (this == currentBacoonTile){
         document.getElementById("puntuacion").innerText = "GAME OVER: " + puntuaje.toString();
