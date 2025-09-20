@@ -1,0 +1,48 @@
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+    background: url("../img/scenario.png");
+    background-size: cover;
+}
+
+#board{
+    width: 540px;
+    height: 540px;
+    /*background-color: green;*/
+
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    background: url("../img/Path.jpg");
+    background-size: cover;
+    border: 3px solid white;
+    border-radius: 25px
+}
+
+#board div{
+    /*Dividimos el tablón con divs de 3x3*/
+    width: 180px;
+    height: 180px;
+    background: url("../img/pipe.png");
+    background-size: cover;
+}
+
+#board div img{
+    /*Todas las etiquetas img dentro de las etiquetas divs*/
+    width: 100px;
+    height: 100px;
+    transform: scale(0);
+    animation: pop 0.3s forwards;
+    user-select: none;
+    -moz-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+}
+
+/*Frames de aparicion*/
+@keyframes pop {
+    to {
+        transform: scale(1);
+    }
+}
