@@ -4,134 +4,135 @@ Fecha: 20/09/25
 Descripción: Videojuego Wack A Mole
  */
 
-let currentZombieTile; //¿En qué casilla está el zombie?
-let currentBacoonTile;
-
-let zombieInterval = 2000
-let bacoonInterval = 3000;
+let canvas, ctx;
+let tileSize = 180; // 3x3 → 540px
+let currentZombieTile = null;
+let currentBacoonTile = null;
 
 let puntuaje = 0;
 let gameOver = false;
+let tiempo = 120;
 
-let tiempo = 120
+let zombieImg = new Image();
+zombieImg.src = "../img/zombie.png";
+
+let bacoonImg = new Image();
+bacoonImg.src = "../img/bacoon.png";
 
 //Cargar el script en cuanto la ventana haya cargado
 window.onload = function(){
-    setGame();
-    setTemporizador();
-}
+    canvas = document.getElementById("gameCanvas");
+    ctx = canvas.getContext("2d");
 
-//Establecer el tiempo y el formato con el que se mostrará el temporizador
+    // Evento de click en canvas
+    canvas.addEventListener("click", seleccionarCasilla);
+
+    drawBoard();
+    setTemporizador();
+
+    setInterval(setZombie, 2000);
+    setInterval(setBacoon, 3000);
+};
+
+//Preparar el temporizador con el respectivo formato
 function setTemporizador(){
-    let timer = setInterval(() =>{
-        if (gameOver){
+    //Si GameOver, entonces detener el intervalo, si no, seguir restando el tiempo
+    let timer = setInterval(()=>{
+        if(gameOver){
             clearInterval(timer);
             return;
         }
         tiempo--;
-
-        let minutos = Math.floor(tiempo/60)
+        let minutos = Math.floor(tiempo/60);
         let segundos = tiempo % 60;
         segundos = segundos < 10 ? "0" + segundos : segundos;
 
-        document.getElementById("puntuacion").innerText = "Tiempo: " + minutos + " : " + segundos + " | Puntuaje: " + puntuaje;
+        document.getElementById("puntuacion").innerText =
+            "Tiempo: " + minutos + ":" + segundos + " | Puntuaje: " + puntuaje;
 
         if(tiempo <= 0){
             clearInterval(timer);
             gameOver = true;
-            document.getElementById("puntuacion").innerText = "GAME OVER: " + puntuaje + " | Puntuaje: " + puntuaje;
+            document.getElementById("puntuacion").innerText =
+                "GAME OVER: " + puntuaje;
         }
-    }, 1000)
+    },1000);
 }
 
-//Funcion que prepara el escenario del juego creando los divs automáticamente
-function setGame(){
-    //Preparar el grid para el tablón en el html por medio de divs
-    for (let contador = 0; contador < 9; contador++){ //De 0 a 8 divs
-        //<div id="0-8"></div>
-        let casilla = document.createElement("div");
-        casilla.id = contador.toString();
-        casilla.addEventListener("click", seleccionarCasilla);
-        document.getElementById("board").appendChild(casilla);
+
+//Dibujar el tablero del wack A mole
+function drawBoard(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Dibujar grid 3x3
+    ctx.strokeStyle = "rgba(255,255,255,0.5)";
+    for(let i=0; i<3; i++){
+        for(let j=0; j<3; j++){
+            ctx.strokeRect(j * tileSize, i * tileSize, tileSize, tileSize);
+        }
     }
 
-    //Asignar el intervalo de aparición de los zombis y el pelo-tocino
-    setInterval(setZombie, zombieInterval); //2000 milisegundos = 2 segundos
-    setInterval(setBacoon, bacoonInterval);
+    // Dibujar enemigos si existen
+    if(currentZombieTile !== null){
+        drawTile(currentZombieTile, zombieImg);
+    }
+    if(currentBacoonTile !== null){
+        drawTile(currentBacoonTile, bacoonImg);
+    }
 }
 
-//Generar un número aleatorio que representa la casilla
+//Dibujar casilla según parámetros de posición e imagen
+function drawTile(tile, image){
+    let row = Math.floor(tile / 3);
+    let col = tile % 3;
+    ctx.drawImage(image, col * tileSize + 40, row * tileSize + 40, 100, 100);
+}
+
+//Spawn de enemigos
 function getRandomCasilla(){
-    //math.random ---> (0-1) * 9 = (0-9) ---> rebajado a un rango de 0-9 enteros
-    let numero = Math.floor(Math.random() * 9); //Fórmula para aleatoriedad
-    return numero.toString()
+    return Math.floor(Math.random() * 9); // 0 a 8
 }
 
-//Crear al zombi y asignarle su casilla de manera dinámica
+//Dibujar al zombie
 function setZombie(){
-    if (gameOver){
-        return;
+    if(gameOver) return;
+    currentZombieTile = getRandomCasilla();
+    if(currentBacoonTile === currentZombieTile){
+        currentZombieTile = getRandomCasilla();
     }
-
-    if (currentZombieTile){
-        currentZombieTile.innerHTML = ""
-    }
-
-    //Crear al zombi
-    let zombie = document.createElement("img");
-    zombie.src = "../img/zombie.png";
-
-    //Asignar al zombi a una casilla de manera aleatoria
-    let numero = getRandomCasilla();
-
-    //Si ya hay un elemento (Bacoon) en la casilla, buscar otra
-    if (currentBacoonTile && currentBacoonTile.id == numero){
-        numero = getRandomCasilla();
-    }
-    currentZombieTile = document.getElementById(numero);
-    currentZombieTile.appendChild(zombie);
+    drawBoard();
 }
 
-//Crear al pelo-tocino y asignarle su casilla de manera dinámica
+//Dibujar al pelotocino
 function setBacoon(){
-    if (gameOver){
-        return;
+    if(gameOver) return;
+    currentBacoonTile = getRandomCasilla();
+    if(currentZombieTile === currentBacoonTile){
+        currentBacoonTile = getRandomCasilla();
     }
-
-    if (currentBacoonTile){
-        currentBacoonTile.innerHTML = ""
-    }
-
-    let bacoon = document.createElement("img");
-    bacoon.src = "../img/bacoon.png";
-
-    let numero = getRandomCasilla();
-
-    //Si ya hay un elemento (Zombi) en la casilla, buscar otra
-    if (currentZombieTile && currentZombieTile.id == numero){
-        numero = getRandomCasilla();
-    }
-    currentBacoonTile = document.getElementById(numero);
-    currentBacoonTile.appendChild(bacoon);
+    drawBoard();
 }
 
-//Verificar si las casillas están ocupadas por algún otro elemento
-function seleccionarCasilla(){
-    if (gameOver){
-        return;
-    }
+//Función que controla el click del usuario sobre los enemigos
+function seleccionarCasilla(event){
+    if(gameOver) return;
 
-    if (this == currentZombieTile){
-        puntuaje += 10
-        currentZombieTile.innerHTML = "" //Desaparecer al zombi
-        currentZombieTile = null //Limpiar referencia
-        //Actualizar el puntuaje
-        document.getElementById("puntuacion").innerText = "Tiempo: " + minutos + " : " + segundos + " | Puntuaje: " + puntuaje;
+    let rect = canvas.getBoundingClientRect();
+    let x = event.clientX - rect.left;
+    let y = event.clientY - rect.top;
 
-        setZombie();
+    let col = Math.floor(x / tileSize);
+    let row = Math.floor(y / tileSize);
+    let tile = row * 3 + col;
+
+    if(tile === currentZombieTile){
+        puntuaje += 10;
+        currentZombieTile = null;
+        drawBoard();
     }
-    else if (this == currentBacoonTile){
-        document.getElementById("puntuacion").innerText = "GAME OVER: " + puntuaje.toString();
+    else if(tile === currentBacoonTile){
+        document.getElementById("puntuacion").innerText = "GAME OVER: " + puntuaje;
         gameOver = true;
     }
 }
+

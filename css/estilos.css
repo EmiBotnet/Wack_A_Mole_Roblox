@@ -5,25 +5,12 @@ body{
     background-size: cover;
 }
 
-#board{
-    width: 540px;
-    height: 540px;
-    /*background-color: green;*/
-
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    background: url("../img/Path.jpg");
-    background-size: cover;
+#gameCanvas {
     border: 3px solid white;
-    border-radius: 25px
-}
-
-#board div{
-    /*Dividimos el tablón con divs de 3x3*/
-    width: 180px;
-    height: 180px;
-    background: url("../img/pipe.png");
+    border-radius: 25px;
+    display: block;
+    margin: 0 auto;
+    background: url("../img/Path.jpg");
     background-size: cover;
 }
 
